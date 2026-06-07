@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Streak Tracker</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#36d1dc,#5b86e5);
+min-height:100vh;
+padding:20px;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.container{
+background:white;
+width:100%;
+max-width:700px;
+padding:25px;
+border-radius:15px;
+box-shadow:0 5px 20px rgba(0,0,0,0.2);
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+color:#333;
+}
+
+.input-section{
+display:flex;
+gap:10px;
+margin-bottom:20px;
+}
+
+input{
+flex:1;
+padding:12px;
+border:2px solid #ddd;
+border-radius:8px;
+}
+
+button{
+padding:12px 15px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:#5b86e5;
+color:white;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+.stats{
+display:flex;
+justify-content:space-between;
+margin-bottom:20px;
+font-weight:bold;
+}
+
+.habit{
+background:#f7f7f7;
+padding:12px;
+border-radius:10px;
+margin-bottom:10px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.actions button{
+margin-left:5px;
+}
+
+.progress-bar{
+height:20px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+margin-top:10px;
+}
+
+.progress{
+height:100%;
+width:0%;
+background:green;
+}
+
+.quote{
+margin-top:20px;
+text-align:center;
+font-style:italic;
+color:#555;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔥 Habit Streak Tracker</h1>
+
+<div class="input-section">
+<input type="text" id="habitInput" placeholder="Enter Habit Name">
+<button onclick="addHabit()">Add Habit</button>
+</div>
+
+<div class="stats">
+<span id="totalHabits">Total Habits: 0</span>
+<span id="completedHabits">Completed: 0</span>
+</div>
+
+<div id="habitList"></div>
+
+<h3>Progress</h3>
+<div class="progress-bar">
+<div class="progress" id="progress"></div>
+</div>
+
+<p id="progressText">0% Completed</p>
+
+<div class="quote" id="quote">
+"Success is the sum of small efforts repeated daily."
+</div>
+
+</div>
+
+<script>
+
+let habits = JSON.parse(localStorage.getItem("habits")) || [];
+
+const quotes = [
+"Small habits make big changes 🚀",
+"Stay consistent and trust the process 💪",
+"Every day is a fresh start 🌟",
+"Success begins with self-discipline 🔥",
+"Progress, not perfection 🎯"
+];
+
+function saveData(){
+localStorage.setItem("habits", JSON.stringify(habits));
+}
+
+function addHabit(){
+
+let input = document.getElementById("habitInput");
+
+if(input.value.trim() === ""){
+alert("Please enter a habit");
+return;
+}
+
+habits.push({
+name: input.value,
+streak: 0,
+completed: false
+});
+
+input.value = "";
+
+saveData();
+displayHabits();
+}
+
+function completeHabit(index){
+
+habits[index].streak++;
+habits[index].completed = true;
+
+saveData();
+displayHabits();
+}
+
+function deleteHabit(index){
+
+habits.splice(index,1);
+
+saveData();
+displayHabits();
+}
+
+function displayHabits(){
+
+let list = document.getElementById("habitList");
+
+list.innerHTML = "";
+
+let completedCount = 0;
+
+habits.forEach((habit,index)=>{
+
+if(habit.completed){
+completedCount++;
+}
+
+list.innerHTML += `
+<div class="habit">
+<div>
+<b>${habit.name}</b><br>
+🔥 Streak: ${habit.streak}
+</div>
+
+<div class="actions">
+<button onclick="completeHabit(${index})">Done ✅</button>
+<button onclick="deleteHabit(${index})">Delete ❌</button>
+</div>
+</div>
+`;
+
+});
+
+document.getElementById("totalHabits").innerText =
+"Total Habits: " + habits.length;
+
+document.getElementById("completedHabits").innerText =
+"Completed: " + completedCount;
+
+let percent = habits.length === 0
+? 0
+: (completedCount / habits.length) * 100;
+
+document.getElementById("progress").style.width =
+percent + "%";
+
+document.getElementById("progressText").innerText =
+Math.round(percent) + "% Completed";
+
+let randomQuote =
+quotes[Math.floor(Math.random()*quotes.length)];
+
+document.getElementById("quote").innerText =
+randomQuote;
+}
+
+displayHabits();
+
+</script>
+
+</body>
+</html>
